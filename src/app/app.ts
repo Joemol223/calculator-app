@@ -6,43 +6,33 @@ import { Component } from '@angular/core';
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
-export class App {
-
+export class App { 
   display: string = '';
-  firstNumber: number | null = null;
-  operator: string | null = null;
+  expression: string = '';
 
   pressNumber(num: string) {
     this.display += num;
+    this.expression += num;
   }
 
   pressOperator(op: string) {
-    this.firstNumber = Number(this.display);
-    this.operator = op;
+  if (this.expression === '' || /[+\-*/] $/.test(this.expression)) return;
     this.display = '';
+    this.expression += ' ' + op + ' ';
   }
 
   calculate() {
-    if (this.firstNumber === null || this.operator === null) return;
-
-    const secondNumber = Number(this.display);
-    let result = 0;
-
-    switch (this.operator) {
-      case '+': result = this.firstNumber + secondNumber; break;
-      case '-': result = this.firstNumber - secondNumber; break;
-      case '*': result = this.firstNumber * secondNumber; break;
-      case '/': result = secondNumber !== 0 ? this.firstNumber / secondNumber : 0; break;
+    try {
+      const result = eval(this.expression); // 👈 MAGIC LINE
+      this.display = result.toString();
+      this.expression = this.display;
+    } catch {
+      this.display = 'Error';
     }
-
-    this.display = result.toString();
-    this.firstNumber = null;
-    this.operator = null;
   }
 
   clear() {
     this.display = '';
-    this.firstNumber = null;
-    this.operator = null;
+    this.expression = '';
   }
 }
